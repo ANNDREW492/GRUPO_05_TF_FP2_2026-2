@@ -14,8 +14,17 @@ class ComprobanteFactory:
         items: list[DetalleItem],
         metodo_pago: str,
     ) -> Comprobante:
-        # (Jaira): Patrón Factory Method.
-        # Si tipo es "1" o "BOLETA" -> retornar Boleta(serie_numero, cliente, items, metodo_pago)
-        # Si tipo es "2" o "FACTURA" -> retornar Factura(serie_numero, cliente, items, metodo_pago)
-        # En otro caso -> lanzar DatoInvalidoError("Tipo de comprobante inválido.")
-        raise NotImplementedError("Jaira: implementar crear_comprobante en ComprobanteFactory")
+
+        # 1. Aqui, pasar el tipo de comprobante a mayusculas, para evitar posibles errores. (con OR)
+        # 2. Abrir un condicion donde si tipo de comprobante es 1 o boleta se retorna a la clase Boleta
+        # 3. Luego en la otra condicion si el tipo de comprobante es 2 o factura se retorna a la clase Factura
+        # 4. Al ultimo si no es ninguna de las dos se lanza el error. (DATO INVALIDO)
+
+        tipo_comprobante = tipo.strip().upper()
+
+        if tipo_comprobante == "1" or tipo_comprobante == "BOLETA":
+            return Boleta(serie_numero, cliente, items, metodo_pago)
+        elif tipo_comprobante == "2" or tipo_comprobante == "FACTURA":
+            return Factura(serie_numero, cliente, items, metodo_pago)
+        else:
+            raise DatoInvalidoError("El tipo de comprobante es INVALIDO.")
