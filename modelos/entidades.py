@@ -3,27 +3,39 @@ from excepciones import DatoInvalidoError
 
 class Cliente:
     def __init__(self, documento: str, nombre: str) -> None:
-        # (Matthew): Validar que documento solo tenga dígitos (8 o 11)
-        # y que nombre no esté vacío. Si falla, lanzar DatoInvalidoError.
-        # Guardar self.documento y self.nombre.
-        raise NotImplementedError("Matthew: implementar __init__ de Cliente")
+        if not isinstance(documento, str) or not documento.isdigit() or not documento.isascii():
+            raise DatoInvalidoError("El documento debe contener solo dígitos.")
+        if len(documento) not in (8, 11):
+            raise DatoInvalidoError("El documento debe tener 8 dígitos (DNI) o 11 dígitos (RUC).")
+        if not isinstance(nombre, str) or not nombre.strip():
+            raise DatoInvalidoError("El nombre del cliente no puede estar vacío.")
+        self.documento = documento
+        self.nombre = nombre.strip()
 
 
 class Producto:
     def __init__(self, codigo: str, nombre: str, precio_unitario: float) -> None:
-        # (Matthew): Validar código y nombre no vacíos, y precio_unitario > 0.
-        # Si falla, lanzar DatoInvalidoError.
-        # Guardar self.codigo, self.nombre y self.precio_unitario.
-        raise NotImplementedError("Matthew: implementar __init__ de Producto")
+        if not isinstance(codigo, str) or not codigo.strip():
+            raise DatoInvalidoError("El código del producto no puede estar vacío.")
+        if not isinstance(nombre, str) or not nombre.strip():
+            raise DatoInvalidoError("El nombre del producto no puede estar vacío.")
+        if (
+            isinstance(precio_unitario, bool)
+            or not isinstance(precio_unitario, (int, float))
+            or precio_unitario <= 0
+        ):
+            raise DatoInvalidoError("El precio unitario debe ser mayor a cero.")
+        self.codigo = codigo.strip()
+        self.nombre = nombre.strip()
+        self.precio_unitario = float(precio_unitario)
 
 
 class DetalleItem:
     def __init__(self, producto: Producto, cantidad: int) -> None:
-        # (Matthew): Validar que cantidad sea entero > 0.
-        # Si falla, lanzar DatoInvalidoError.
-        # Guardar self.producto y self.cantidad.
-        raise NotImplementedError("Matthew: implementar __init__ de DetalleItem")
+        if isinstance(cantidad, bool) or not isinstance(cantidad, int) or cantidad <= 0:
+            raise DatoInvalidoError("La cantidad debe ser un número entero mayor a cero.")
+        self.producto = producto
+        self.cantidad = cantidad
 
     def calcular_importe(self) -> float:
-        # (Matthew): Retornar self.producto.precio_unitario * self.cantidad
-        raise NotImplementedError("Matthew: implementar calcular_importe")
+        return self.producto.precio_unitario * self.cantidad
