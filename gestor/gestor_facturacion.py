@@ -26,30 +26,85 @@ class GestorFacturacion:
         self._inicializar()
 
     def registrar_cliente(self, documento: str, nombre: str) -> Cliente:
-        # (Jaira): Crear Cliente(documento, nombre), guardarlo en
-        # self.clientes[documento] y retornarlo.
-        raise NotImplementedError("Jaira: implementar registrar_cliente")
+
+        # 1. Crear una condicion de si el cliente ya existe en los registros
+        # 2. Si no existe, crear un nuevo cliente, con su DOCUMENTO y NOMBRE
+        # 3. Guardar al cliente en el diccionario clientes ya creado con su documento.
+        # 4. Y retornar con el nuevo cliente.
+
+        if documento in self.clientes:
+            raise DatoInvalidoError(f"El cliente con el documento {documento} YA EXISTE.")
+
+        nuevo_cliente = Cliente(documento, nombre)
+        self.clientes[documento] = nuevo_cliente
+        return nuevo_cliente
 
     def registrar_producto(self, codigo: str, nombre: str, precio: float) -> Producto:
-        # (Jaira): Crear Producto(codigo, nombre, precio), guardarlo en
-        # self.productos[codigo] y retornarlo.
-        raise NotImplementedError("Jaira: implementar registrar_producto")
+
+        # 1. Crear una condicion de si el producto existe con anterioridad
+        # 2. Si no existe crear un nuevo producto con su CODIGO, NOMBRE y PRECIO.
+        # 3. El nuevo producto se guarda en el diccionario de productos por medio de su codigo.
+        # 4. Por ultimo retornar el nuevo producto.
+
+        if codigo in self.productos:
+            raise DatoInvalidoError(f"El producto con el codigo {codigo} YA EXISTE.")
+
+        nuevo_producto = Producto(codigo, nombre, precio)
+        self.productos[codigo] = nuevo_producto
+        return nuevo_producto
 
     def obtener_cliente(self, documento: str) -> Cliente:
-        # (Jaira): Buscar en self.clientes por documento;
-        # si no existe, lanzar ElementoNoEncontradoError.
-        raise NotImplementedError("Jaira: implementar obtener_cliente")
+
+        # 1. Buscar al cliente en el DICCIONARIO de clientes por medio del DOCUMENTO del cliente.  - SIN FOR YA QUE ES UN DICCIONARIO
+        # 2. Luego abrir una condicion donde si el DOCUMENTO del cliente no existe pasar el RAISE.
+        # 3. Pero si el DOCUMENTO del cliente si se encuentra, retornarlo.
+
+        buscar_cliente = self.clientes.get(documento)
+
+        if buscar_cliente is None:
+            raise ElementoNoEncontradoError(f"El cliente con el documento {documento} NO EXISTE.")
+
+        return buscar_cliente
 
     def obtener_producto(self, codigo: str) -> Producto:
-        #(Jaira): Buscar en self.productos por codigo;
-        # si no existe, lanzar ElementoNoEncontradoError.
-        raise NotImplementedError("Jaira: implementar obtener_producto")
+
+        # 1. Buscar el producto en el DICCIONARIO de productos por el CODIGO del producto.  - SIN FOR YA QUE ES UN DICCIONARIO
+        # 2. Luego abrir una condicion donde si el CODIGO del producto no existe pasar por el RAISE.
+        # 3. Pero si el CODIGO del producto existe, retornarlo.
+        
+        buscar_producto = self.productos.get(codigo)
+
+        if buscar_producto is None:
+            raise ElementoNoEncontradoError(f"El producto con el codigo {codigo} NO EXISTE.")
+
+        return buscar_producto
 
     def emitir_comprobante(
         self, tipo: str, documento_cliente: str, items: list[DetalleItem], metodo_pago: str
     ) -> Comprobante:
-        # (Jaira): Obtener cliente con self.obtener_cliente(documento_cliente),
-        # generar serie_numero correlativo (ej. B001-0001 para Boleta o F001-0001 para Factura),
-        # instanciar usando ComprobanteFactory.crear_comprobante(...),
-        # agregar a self.comprobantes y retornar el comprobante creado.
-        raise NotImplementedError("Jaira: implementar emitir_comprobante")
+
+        # 1. Una vez encontrado al cliente por medio del metodo OBTENER_CLIENTE.
+        # 2. OJO: Pasar el tipo de comprobante a mayusculas, evita errores. (con OR) 
+        # 3. Luego generar el numero de serie correlativo con una condicion (IF) que depende del tipo de comprobante (BOLETA o FACTURA).
+        # 4. Se utiliza el metodo CREAR_COMPROBANTE de la clase ComprobanteFactory.
+        # 5. Agregar el comprobante que fue creado a la LISTA de comprobantes.
+        # 6. Por ultimo, retornar el comprobante que fue creado.
+
+        cliente_encontrado = self.obtener_cliente(documento_cliente)
+
+        tipo_comprobante = tipo.strip().upper()
+
+        if tipo_comprobante == "1" or tipo_comprobante == "BOLETA":
+            self._corr_boleta += 1
+            numero_serie = f"B001-{str(self._corr_boleta).zfill(4)}"
+        elif tipo_comprobante == "2" or tipo_comprobante == "FACTURA":
+            self._corr_factura += 1
+            numero_serie = f"F001-{str(self._corr_factura).zfill(4)}"
+        else:
+            raise DatoInvalidoError("El tipo de comprobante ingresado es INVALIDO.")
+
+        comprobante_creado = ComprobanteFactory.crear_comprobante(tipo_comprobante, numero_serie, cliente_encontrado, items, metodo_pago)
+
+        self.comprobantes.append(comprobante_creado)
+
+        return comprobante_creado
