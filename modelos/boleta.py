@@ -6,17 +6,17 @@ class Boleta(Comprobante):
     FACTOR_IGV = 1.18
 
     def validar_documento_cliente(self) -> None:
-        #(Jessica): Validar que self.cliente.documento tenga 8 dígitos numéricos (DNI).
-        # Si no cumple, lanzar DatoInvalidoError.
-        raise NotImplementedError("Jessica: implementar validar_documento_cliente en Boleta")
+        documento = str(self.cliente.documento).strip()
+        if not (documento.isdigit() and len(documento) == 8):
+            raise DatoInvalidoError(
+                f"El DNI debe tener 8 dígitos numéricos. Recibido: '{documento}'"
+            )
 
     def calcular_totales(self) -> tuple[float, float, float]:
-        # (Jessica): Polimorfismo minorista — los precios ya incluyen IGV.
-        # total = round(sum(item.calcular_importe() for item in self.items), 2)
-        # subtotal = round(total / self.FACTOR_IGV, 2)
-        # igv = round(total - subtotal, 2)
-        # Retornar (subtotal, igv, total)
-        raise NotImplementedError("Jessica: implementar calcular_totales en Boleta")
+        total = round(sum(item.calcular_importe() for item in self.items), 2)
+        subtotal = round(total / self.FACTOR_IGV, 2)
+        igv = round(total - subtotal, 2)
+        return subtotal, igv, total
 
     def tipo_comprobante(self) -> str:
         return "Boleta"
