@@ -2,29 +2,56 @@ from excepciones import ElementoNoEncontradoError
 from gestor.gestor_facturacion import GestorFacturacion
 from modelos.comprobante import Comprobante
 
-
 class OperacionesCaja:
     def __init__(self, gestor: GestorFacturacion) -> None:
         self.gestor = gestor
 
-    def buscar_comprobante(self, serie_numero: str) -> Comprobante:
-        # (Caro): Recorrer self.gestor.comprobantes buscando por serie_numero.
-        # Si no existe, lanzar ElementoNoEncontradoError.
-        raise NotImplementedError("Caro: implementar buscar_comprobante")
 
-    def anular_comprobante(self, serie_numero: str, motivo: str) -> Comprobante:
-        # (Caro): Usar self.buscar_comprobante(serie_numero),
-        # llamar a comprobante.dar_de_baja(motivo) y retornar el comprobante.
-        raise NotImplementedError("Caro: implementar anular_comprobante")
+    def buscar_comprobante(sef, serie_numero: str) -> Comprobante:
+        for comprobante in self.gestor.comprobantes:
+            return comprobante
+        
 
-    def listar_comprobantes(self) -> list[Comprobante]:
-        # (Caro): Retornar la lista self.gestor.comprobantes.
-        raise NotImplementedError("Caro: implementar listar_comprobantes")
+        raise ElementoNoEncontradoError (f"No existe el comprobante {serie_numero}")
+    
+
+    def buscar_por_cliente (self, documento: str) -> list [Comprobante]:
+        lstEncontrados = []
+        for comprobante in self.gestor.comprobantes:
+            if comprobante.cliente.documento == documento:
+                lstEncontrados.append(comprobante)
+
+        if not lstEncontrados:
+            raise ElementoNoEncontradoError(f"El cliente {documento} no tiene comprobante")
+        return lstEncontrados
+    
+
+    def anular_comprobante (self, serie_numero: str, motivo: str) -> Comprobante:
+        Comprobante = self.buscar_comprobante (serie_numero)
+        Comprobante.dar_de_baja(motivo)
+
+        return Comprobante
+    
+
+    def listar_comprobante (self) -> list[Comprobante]:
+        return self.gestor.comprobantes
+    
 
     def calcular_cierre_caja(self) -> dict[str, float]:
-        # (Caro): Calcular sobre self.gestor.comprobantes:
-        # total_bruto = suma de c.total de todos los comprobantes
-        # total_bajas = suma de c.total donde c.estado == "DE BAJA"
-        # saldo_neto = total_bruto - total_bajas
-        # Retornar {"total_bruto": ..., "total_bajas": ..., "saldo_neto": ...}
-        raise NotImplementedError("Caro: implementar calcular_cierre_caja")
+
+        total_bruto = 0
+        total_bajas = 0
+
+        for comprobante in self.gestor.comprobantes:
+            total_bruto += comprobante.total
+            if comprobante.estado == "De Baja":
+                total_bajas += comprobante.total
+
+        saldo_neto = total_bruto - total_bajas
+
+        return { 
+
+            "total_bruto": round(total_bruto,2),
+            "total_bajas": round(total_bajas,2),
+            "saldo_neto": round(saldo_neto,2),
+        }
