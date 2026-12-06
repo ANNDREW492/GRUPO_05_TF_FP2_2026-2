@@ -11,12 +11,16 @@ class Comprobante(ABC):
         items: list[DetalleItem],
         metodo_pago: str = "Efectivo",
     ) -> None:
-        # (Matthew): Validar que items no esté vacío (lanzar OperacionNoPermitidaError).
-        # Asignar self.serie_numero, self.cliente, self.items, self.metodo_pago,
-        # self.estado = "ACTIVO" y self.motivo_baja = None.
-        # Llamar a self.validar_documento_cliente() y luego a self.calcular_totales()
-        # guardando self.subtotal, self.igv y self.total.
-        raise NotImplementedError("Matthew: implementar __init__ de Comprobante")
+        if not items:
+            raise OperacionNoPermitidaError("No se puede emitir un comprobante sin ítems.")
+        self.serie_numero = serie_numero
+        self.cliente = cliente
+        self.items = items
+        self.metodo_pago = metodo_pago
+        self.estado = "ACTIVO"
+        self.motivo_baja = None
+        self.validar_documento_cliente()
+        self.subtotal, self.igv, self.total = self.calcular_totales()
 
     @abstractmethod
     def validar_documento_cliente(self) -> None:
@@ -31,12 +35,24 @@ class Comprobante(ABC):
         pass
 
     def dar_de_baja(self, motivo: str) -> None:
-        # (Matthew): Si self.estado == "DE BAJA", lanzar OperacionNoPermitidaError.
-        # Si motivo está vacío, lanzar DatoInvalidoError.
-        # Cambiar self.estado = "DE BAJA" y guardar self.motivo_baja = motivo.
-        raise NotImplementedError("Matthew: implementar dar_de_baja")
+        if self.estado == "DE BAJA":
+            raise OperacionNoPermitidaError("El comprobante ya se encuentra dado de baja.")
+        if not isinstance(motivo, str) or not motivo.strip():
+            raise DatoInvalidoError("Debe indicar el motivo de la baja.")
+        self.estado = "DE BAJA"
+        self.motivo_baja = motivo.strip()
 
     def generar_resumen(self) -> str:
-        # (Matthew): Retornar el texto formateado del comprobante emitido
-        # (tipo, serie_numero, cliente, metodo_pago, subtotal, igv, total y estado).
-        raise NotImplementedError("Matthew: implementar generar_resumen")
+        lineas = [
+            f"{self.tipo_comprobante().upper()} ELECTRÓNICA {self.serie_numero}",
+            f"Cliente    : {self.cliente.nombre} ({self.cliente.documento})",
+            f"Pago       : {self.metodo_pago}",
+            f"Subtotal   : S/ {self.subtotal:,.2f}",
+            f"IGV (18%)  : S/ {self.igv:,.2f}",
+            f"TOTAL      : S/ {self.total:,.2f}",
+            f"Estado     : {self.estado}",
+        ]
+        if self.motivo_baja:
+            lineas.append(f"Motivo baja: {self.motivo_baja}")
+        return "\n".join(lineas)
+
