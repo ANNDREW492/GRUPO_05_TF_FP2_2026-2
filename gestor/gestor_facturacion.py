@@ -8,7 +8,6 @@ class GestorFacturacion:
     _instancia = None
 
     def __new__(cls):
-        # Patrón Singleton: garantiza una única instancia del gestor en todo el sistema.
         if cls._instancia is None:
             cls._instancia = super().__new__(cls)
             cls._instancia._inicializar()
@@ -22,7 +21,6 @@ class GestorFacturacion:
         self._corr_factura: int = 0
 
     def reiniciar(self) -> None:
-        """Limpia el estado del Singleton (útil para pruebas unitarias)."""
         self._inicializar()
 
     def registrar_cliente(self, documento: str, nombre: str) -> Cliente:

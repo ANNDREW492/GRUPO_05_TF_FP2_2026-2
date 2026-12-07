@@ -57,9 +57,9 @@ class MenuConsola:
             documento = input("Ingrese RUC (11 dígitos) o DNI (8 dígitos): ").strip()
             nombre = input("Ingrese Nombre o Razón Social: ").strip()
             self.gestor.registrar_cliente(documento, nombre)
-            print("[OK] Cliente registrado correctamente en el padrón.")
+            print("[OK] Cliente registrado correctamente")
         elif tipo == "2":
-            codigo = input("Ingrese código de producto (ej. P001): ").strip().upper()
+            codigo = input("Ingrese código de producto: ").strip().upper()
             nombre = input("Ingrese nombre del producto: ").strip()
             precio = float(input("Ingrese precio unitario (S/): ").strip())
             self.gestor.registrar_producto(codigo, nombre, precio)
@@ -75,7 +75,7 @@ class MenuConsola:
 
         items: list[DetalleItem] = []
         while True:
-            codigo = input("Código de producto (o 'FIN' para continuar): ").strip().upper()
+            codigo = input("Código de producto (sinó 'FIN' para continuar): ").strip().upper()
             if codigo == "FIN":
                 break
             producto = self.gestor.obtener_producto(codigo)
@@ -105,7 +105,7 @@ class MenuConsola:
 
     def _opcion_buscar(self) -> None:
         print("\n--- [OPCIÓN 3: BÚSQUEDA DE COMPROBANTE] ---")
-        serie_numero = input("Ingrese serie y número a buscar (ej. F001-0001): ").strip().upper()
+        serie_numero = input("Ingrese serie y número a buscar: ").strip().upper()
         comp = self.caja.buscar_comprobante(serie_numero)
         print(
             f"[RESULTADO] {comp.serie_numero} | {comp.tipo_comprobante()} | "
